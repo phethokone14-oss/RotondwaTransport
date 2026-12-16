@@ -1,0 +1,183 @@
+@inherits LayoutComponentBase
+@inject AuthService Auth
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (!Auth.IsAuthenticated || IsLoginPage())
+{
+    <!-- ================= PUBLIC WEBSITE LAYOUT ================= -->
+    <div class="public-wrapper d-flex flex-column min-vh-100 bg-white">
+        <!-- Top Public Navigation Bar -->
+        <header class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-2 shadow-sm">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark fs-4" href="">
+                    <img src="Images/Rotondwa logo2.0.png" alt="Rotondwa Transport Logo" style="height: 42px; width: auto; object-fit: contain;" />
+                    <span>Rotondwa<span class="text-primary">Transport</span></span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="publicNav">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-3">
+                        <li class="nav-item">
+                            <NavLink class="nav-link fw-semibold px-2" href="" Match="NavLinkMatch.All">Home</NavLink>
+                        </li>
+                        <li class="nav-item">
+                            <NavLink class="nav-link fw-semibold px-2" href="about">About Us</NavLink>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-primary px-4 py-2 rounded-pill fw-semibold shadow-sm d-flex align-items-center gap-2" @onclick="@(() => Nav.NavigateTo("login"))">
+                            <i class="bi bi-box-arrow-in-right"></i> Portal Login
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Public Content -->
+        <main class="flex-grow-1">
+            @Body
+        </main>
+
+        <!-- Public Footer -->
+        <footer class="bg-dark text-white pt-5 pb-4 mt-auto">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 col-md-5">
+                        <div class="d-flex align-items-center gap-2 fw-bold fs-4 mb-2">
+                            <img src="images/Rotondwa whitebg.png" alt="Rotondwa Transport" style="height:30px; width: auto; object-fit: contain," />
+                            <span>Rotondwa<span class="text-primary">Transport</span></span>
+                        </div>
+                        <p class="text-secondary small mb-3">
+                            Dedicated, safe, and punctual scholar transport servicing Glenstantia Primary, The Glen High, Pro Arte Alphen Park, and surrounding schools.
+                        </p>
+                        <div class="text-secondary small">
+                           
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <h6 class="fw-bold text-white mb-3">Quick Links</h6>
+                        <ul class="list-unstyled text-secondary small d-flex flex-column gap-2 mb-0">
+                            <li><a href="" class="text-secondary text-decoration-none">Home</a></li>
+                            <li><a href="about" class="text-secondary text-decoration-none">About Us & Safety</a></li>
+                            <li><a href="login" class="text-secondary text-decoration-none">Parent & Student Login</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <h6 class="fw-bold text-white mb-3">Contact Operations</h6>
+                        <div class="text-secondary small d-flex flex-column gap-2">
+                            <div><i class="bi bi-person-badge text-primary me-2"></i><strong>Emmanuel Kone</strong> </div>
+                            <div><i class="bi bi-telephone text-primary me-2"></i>+27 82 123 4567</div>
+                            <div><i class="bi bi-envelope text-secondary me-2"></i>admin@rotondwatransport.co.za</div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-secondary my-4" />
+                <div class="text-center text-secondary small">
+                    &copy; @DateTime.Now.Year RotondwaTransport. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+}
+else
+{
+    <!-- ================= AUTHENTICATED PORTAL LAYOUT ================= -->
+    <div class="page">
+        <div class="sidebar bg-primary-dark">
+            <NavMenu />
+        </div>
+
+        <main>
+            <div class="top-row px-4 d-flex justify-content-between align-items-center bg-white border-bottom shadow-sm">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge @(GetRoleBadgeClass()) px-3 py-2 rounded-pill fw-semibold">
+                        <i class="bi @(GetRoleIcon()) me-1"></i> @(Auth.CurrentUser?.Role.ToString()) Portal
+                    </span>
+                    <span class="text-secondary small d-none d-md-inline">
+                        <i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dddd, dd MMM yyyy")
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Current User Display -->
+                    <div class="d-flex align-items-center gap-2 bg-light px-3 py-1 rounded-pill border">
+                        <div class="text-start">
+                            <div class="fw-bold text-dark small" style="line-height: 1.1;">@Auth.CurrentUser?.FullName</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">@Auth.CurrentUser?.Email</div>
+                        </div>
+                    </div>
+
+                    <!-- Sign Out Button -->
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3 d-flex align-items-center gap-1" @onclick="HandleLogout">
+                        <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Sign Out</span>
+                    </button>
+                </div>
+            </div>
+
+            <article class="content px-4 py-3">
+                @Body
+            </article>
+        </main>
+    </div>
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Auth.OnChange += StateHasChanged;
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Auth.OnChange -= StateHasChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+
+    private bool IsLoginPage()
+    {
+        var relative = Nav.ToBaseRelativePath(Nav.Uri).Trim('/');
+        return relative.Equals("login", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void HandleLogout()
+    {
+        Auth.Logout();
+        Nav.NavigateTo("/");
+    }
+
+    private string GetRoleBadgeClass() => Auth.CurrentUser?.Role switch
+    {
+        UserRole.Admin => "bg-primary text-white",
+        UserRole.Parent => "bg-success text-white",
+        UserRole.Student => "bg-warning text-dark",
+        _ => "bg-secondary text-white"
+    };
+
+    private string GetRoleIcon() => Auth.CurrentUser?.Role switch
+    {
+        UserRole.Admin => "bi-shield-shaded",
+        UserRole.Parent => "bi-person-heart",
+        UserRole.Student => "bi-backpack2-fill",
+        _ => "bi-person"
+    };
+}

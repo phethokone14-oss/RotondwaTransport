@@ -1,0 +1,367 @@
+@page "/parents"
+@inject TransportDataService DataService
+
+<PageTitle>Parents - Scholar Transport</PageTitle>
+
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-dark">Parents & Guardians</h2>
+           
+        </div>
+        <div>
+            <button class="btn btn-primary fw-semibold d-flex align-items-center gap-2 shadow-sm px-3 py-2" @onclick="OpenAddModal">
+                <i class="bi bi-person-plus-fill"></i> Add New Parent
+            </button>
+        </div>
+    </div>
+
+    <!-- Parents Cards Grid -->
+    <div class="row g-3">
+        @foreach (var parent in parents)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-white">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-info bg-opacity-10 text-info fw-bold d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; font-size: 1.1rem;">
+                                        @parent.FirstName[0]@parent.LastName[0]
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold mb-0 text-dark">@parent.FullName</h5>
+                                        <span class="badge bg-light text-muted border">@parent.Relationship</span>
+                                    </div>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-light btn-sm rounded-circle p-2" type="button" @onclick="@(() => OpenEditModal(parent))" title="Edit Parent Profile">
+                                        <i class="bi bi-pencil-square text-primary"></i>
+                                    </button>
+                                    <button class="btn btn-light btn-sm rounded-circle p-2 text-danger ms-1" type="button" @onclick="@(() => ConfirmDeleteParent(parent))" title="Delete Parent Profile">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Contact details -->
+                            <div class="p-3 rounded-3 bg-light border mb-3">
+                                <div class="d-flex align-items-center gap-2 mb-2 text-dark">
+                                    <i class="bi bi-telephone-fill text-primary"></i>
+                                    <span class="fw-semibold">@parent.PhoneNumber</span>
+                                </div>
+                               
+                                <div class="d-flex align-items-center gap-2 text-muted small">
+                                    <i class="bi bi-envelope-fill text-secondary"></i>
+                                    <span>@parent.Email</span>
+                                </div>
+                            </div>
+
+                            <!-- Enrolled Scholars -->
+                            <div>
+                                <div class="text-muted small fw-bold mb-2">
+                                    <i class="bi bi-backpack2-fill text-warning me-1"></i> Enrolled Scholars (@parent.StudentNames.Count)
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (parent.StudentNames.Any())
+                                    {
+                                        @foreach (var studentName in parent.StudentNames)
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-2 rounded-pill">
+                                                <i class="bi bi-person me-1"></i> @studentName
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic">No students linked yet</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                     
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Add / Edit Parent Modal -->
+@if (showModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">@(isEditMode ? "Edit Parent Profile" : "Add New Parent")</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger d-flex align-items-center gap-2 mb-3 py-2 px-3 rounded-3" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                            <div class="small fw-semibold">@errorMessage</div>
+                        </div>
+                    }
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold">First Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" @bind="newParent.FirstName" placeholder="e.g. Sarah" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-bold">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" @bind="newParent.LastName" placeholder="e.g. Johnson" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Primary Phone Number  <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" @bind="newParent.PhoneNumber" placeholder="e.g. 0839991122" maxlength="10" />
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" @bind="newParent.Email" placeholder="e.g. parent@gmail.com" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Relationship <span class="text-danger">*</span></label>
+                            <select class="form-select" @bind="newParent.Relationship">
+                                <option value="Mother">Mother</option>
+                                <option value="Father">Father</option>
+                                <option value="Guardian">Guardian</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" @onclick="CloseModal">Cancel</button>
+                    <button type="button" class="btn btn-primary px-4" @onclick="SaveParent">@(isEditMode ? "Save Changes" : "Save Parent")</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Delete Confirmation Modal ("Are you sure?") -->
+@if (showDeleteConfirmation)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.6); z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+            <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4">
+                <div class="mb-3">
+                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <i class="bi bi-exclamation-triangle-fill fs-2"></i>
+                    </div>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Are you sure?</h5>
+                <p class="text-muted small mb-4">
+                    Are you sure you want to delete parent <strong>@parentToDeleteName</strong>? This action cannot be undone.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold" @onclick="CancelDelete">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger px-4 py-2 rounded-pill fw-semibold d-flex align-items-center gap-2" @onclick="ExecuteDeleteParent">
+                        <i class="bi bi-trash-fill"></i> Yes, Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ParentModel> parents = new();
+    private bool showModal = false;
+    private bool isEditMode = false;
+    private ParentModel newParent = new();
+    private string errorMessage = "";
+
+    // Delete Confirmation State
+    private bool showDeleteConfirmation = false;
+    private int parentToDeleteId = 0;
+    private string parentToDeleteName = "";
+
+    protected override void OnInitialized()
+    {
+        LoadParents();
+    }
+
+    private void LoadParents()
+    {
+        try
+        {
+            parents = DataService.GetParents();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading parents: {ex.Message}");
+        }
+    }
+
+    private void OpenAddModal()
+    {
+        isEditMode = false;
+        errorMessage = "";
+        newParent = new ParentModel 
+        { 
+            Relationship = "Mother",
+            PhoneNumber = "",
+            AlternativePhoneNumber = "",
+            Email = ""
+        };
+        showModal = true;
+    }
+
+    private void OpenEditModal(ParentModel parent)
+    {
+        isEditMode = true;
+        errorMessage = "";
+        newParent = new ParentModel
+        {
+            ParentId = parent.ParentId,
+            FirstName = parent.FirstName,
+            LastName = parent.LastName,
+            PhoneNumber = parent.PhoneNumber,
+            AlternativePhoneNumber = parent.AlternativePhoneNumber,
+            Email = parent.Email,
+            Relationship = parent.Relationship,
+            ManagedByAdmin = parent.ManagedByAdmin,
+            StudentNames = parent.StudentNames.ToList()
+        };
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        errorMessage = "";
+        showModal = false;
+    }
+
+    private void ConfirmDeleteParent(ParentModel parent)
+    {
+        parentToDeleteId = parent.ParentId;
+        parentToDeleteName = parent.FullName;
+        showDeleteConfirmation = true;
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteConfirmation = false;
+        parentToDeleteId = 0;
+        parentToDeleteName = "";
+    }
+
+    private void ExecuteDeleteParent()
+    {
+        try
+        {
+            DataService.DeleteParent(parentToDeleteId);
+            LoadParents();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting parent {parentToDeleteId}: {ex.Message}");
+        }
+        finally
+        {
+            showDeleteConfirmation = false;
+            parentToDeleteId = 0;
+            parentToDeleteName = "";
+        }
+    }
+
+    private void SaveParent()
+    {
+        errorMessage = "";
+
+        // 1. First & Last Name validation
+        if (string.IsNullOrWhiteSpace(newParent.FirstName))
+        {
+            errorMessage = "First Name is required.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newParent.LastName))
+        {
+            errorMessage = "Last Name is required.";
+            return;
+        }
+
+        // 2. Primary Phone Number validation (Must be 10 digits)
+        if (string.IsNullOrWhiteSpace(newParent.PhoneNumber))
+        {
+            errorMessage = "Primary Phone Number is required.";
+            return;
+        }
+
+        var primaryDigits = new string(newParent.PhoneNumber.Where(char.IsDigit).ToArray());
+        if (primaryDigits.Length != 10)
+        {
+            errorMessage = "Primary Phone Number must be exactly 10 digits (e.g. 0839991122).";
+            return;
+        }
+        newParent.PhoneNumber = primaryDigits;
+
+        // 3. Alternative Phone Number validation (Must be 10 digits)
+        if (string.IsNullOrWhiteSpace(newParent.AlternativePhoneNumber))
+        {
+            errorMessage = "Alternative Phone Number is required.";
+            return;
+        }
+
+        var altDigits = new string(newParent.AlternativePhoneNumber.Where(char.IsDigit).ToArray());
+        if (altDigits.Length != 10)
+        {
+            errorMessage = "Alternative Phone Number must be exactly 10 digits (e.g. 0839993344).";
+            return;
+        }
+        newParent.AlternativePhoneNumber = altDigits;
+
+        // 4. Email validation (Valid email regex: username@domain.extension)
+        if (string.IsNullOrWhiteSpace(newParent.Email))
+        {
+            errorMessage = "Email Address is required.";
+            return;
+        }
+
+        var emailRegex = new System.Text.RegularExpressions.Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$");
+        if (!emailRegex.IsMatch(newParent.Email.Trim()))
+        {
+            errorMessage = "Please enter a valid email address (e.g. parent@gmail.com, parent@outlook.com).";
+            return;
+        }
+        newParent.Email = newParent.Email.Trim();
+
+        // 5. Relationship validation
+        if (string.IsNullOrWhiteSpace(newParent.Relationship))
+        {
+            errorMessage = "Please select a Relationship.";
+            return;
+        }
+
+        // 6. Exception handling during database persistence
+        try
+        {
+            if (isEditMode)
+            {
+                DataService.UpdateParent(newParent);
+            }
+            else
+            {
+                DataService.AddParent(newParent);
+            }
+
+            LoadParents();
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"An unexpected error occurred while saving: {ex.Message}";
+        }
+    }
+}
+

@@ -1,0 +1,113 @@
+@page "/about"
+@inject NavigationManager Nav
+
+<PageTitle>About Us - Rotondwa Transport</PageTitle>
+
+<!-- Hero Section -->
+<section class="py-5 bg-light border-bottom">
+    <div class="container py-lg-4 text-center max-w-800 mx-auto">
+        <div class="mb-3">
+            <img src="Images/Rotondwa_logobg.png" alt="Rotondwa Transport" style="height: 64px; width: auto; object-fit: contain;" />
+        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-bold mb-3">
+            Safe &bull; Reliable &bull; Punctual
+        </span>
+        <h1 class="display-5 fw-bold text-dark mb-3">About Rotondwa Transport</h1>
+        <p class="lead text-muted mb-0">
+            Dedicated scholar transportation engineered around child safety, strict punctuality, and complete peace of mind for parents.
+        </p>
+    </div>
+</section>
+
+<!-- Mission & Story -->
+<section class="py-5 bg-white">
+    <div class="container py-lg-4">
+        <div class="row g-5 align-items-center">
+            <div class="col-12 col-lg-6">
+                <span class="text-primary fw-bold text-uppercase small">Our Commitment</span>
+                <h2 class="fw-bold text-dark mt-1 mb-3">Personalized Care on Every Journey</h2>
+                <p class="text-secondary">
+                    Unlike large impersonal bus networks where drivers rotate unpredictably, Rotondwa Transport operates with direct owner-driver accountability. Emmanuel Kone personally oversees the morning and afternoon school runs, ensuring that learners feel comfortable and parents have a single direct line of communication.
+                </p>
+                <p class="text-secondary">
+                    Every route is planned with optimal timing so that primary and high school students arrive on campus refreshed, calm, and ready to learn.
+                </p>
+
+                <div class="row g-3 mt-2">
+                    
+                    
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <div class="p-4 p-md-5 rounded-5 bg-primary bg-opacity-10 border border-primary-subtle">
+                    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-shield-check text-primary me-2"></i>Our Safety Pillars</h4>
+                    
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="p-2 rounded-circle bg-white shadow-sm text-primary"><i class="bi bi-car-front-fill"></i></div>
+                        <div>
+                            <div class="fw-bold text-dark">Roadworthy Inspections</div>
+                            <div class="text-muted small">All vehicles undergo regular mechanical safety audits and passenger liability insurance.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="p-2 rounded-circle bg-white shadow-sm text-success"><i class="bi bi-house-door-fill"></i></div>
+                        <div>
+                            <div class="fw-bold text-dark">Door-to-School Handover</div>
+                            <div class="text-muted small">Students are picked up at their driveway or front security gate and deposited directly inside school grounds.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-2 rounded-circle bg-white shadow-sm text-warning"><i class="bi bi-laptop-fill"></i></div>
+                        <div>
+                            <div class="fw-bold text-dark">Digital Attendance Portal</div>
+                            <div class="text-muted small">Real-time pickup and dropoff status logging allows parents to verify daily student movements.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Partner Schools Logos Showcase -->
+<section class="py-5 bg-light border-top">
+    <div class="container py-lg-4 text-center">
+    
+        <h2 class="fw-bold text-dark mt-1 mb-4">Our Currently Serviced Schools</h2>
+        
+        <div class="row g-4 justify-content-center">
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column align-items-center">
+                    <img src="Images/Glenstantia logo.jpg" alt="Glenstantia Primary" class="mb-3 rounded-3 shadow-sm border p-2 bg-white" style="height: 70px; max-width: 100%; object-fit: contain;" />
+                    <h5 class="fw-bold text-dark mb-1">Glenstantia Primary School</h5>
+                    
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column align-items-center">
+                    <img src="Images/TheGlen logo.jpg" alt="The Glen High" class="mb-3 rounded-3 shadow-sm border p-2 bg-white" style="height: 70px; max-width: 100%; object-fit: contain;" />
+                    <h5 class="fw-bold text-dark mb-1">The Glen High School</h5>
+                    
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column align-items-center">
+                    <img src="Images/ProArte logo.jpg" alt="Pro Arte Alphen Park" class="mb-3 rounded-3 shadow-sm border p-2 bg-white" style="height: 70px; max-width: 100%; object-fit: contain;" />
+                    <h5 class="fw-bold text-dark mb-1">Pro Arte Alphen Park</h5>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <button class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm" @onclick="@(() => Nav.NavigateTo("login"))">
+                Proceed to Client Portal Login
+            </button>
+        </div>
+    </div>
+</section>

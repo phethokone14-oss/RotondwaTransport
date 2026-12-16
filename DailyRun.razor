@@ -1,0 +1,207 @@
+@page "/daily-run"
+@inject TransportDataService DataService
+@inject WhatsAppNotificationService WhatsAppService
+
+<PageTitle>Daily Run Sheet - Scholar Transport</PageTitle>
+
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="fw-bold mb-1 text-dark">Today's Drive</h2>
+                
+            </div>
+            <p class="text-dark mb-0"> @DateTime.Now.ToString("dddd, dd MMM yyyy")</p>
+        </div>
+        <div class="btn-group p-1 bg-light rounded-pill border" role="group">
+            <button type="button" class="btn btn-sm rounded-pill px-3 @(isMorning ? "btn-warning shadow-sm" : "btn-light text-muted")" @onclick="@(() => isMorning = true)">
+                <i class="bi bi-sunrise-fill me-1"></i> Morning Run
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 @(!isMorning ? "btn-warning shadow-sm" : "btn-light text-muted")" @onclick="@(() => isMorning = false)">
+                <i class="bi bi-sunset-fill me-1"></i> Afternoon Run
+            </button>
+        </div>
+    </div>
+
+    <!-- Run Progress Bar -->
+    @if (!string.IsNullOrEmpty(notificationBanner))
+    {
+        <div class="alert @(notificationSuccess ? "alert-success" : "alert-warning") alert-dismissible fade show rounded-4 shadow-sm mb-3 d-flex align-items-center justify-content-between" role="alert">
+            <div class="small fw-semibold">
+                <i class="bi bi-whatsapp me-2"></i>@notificationBanner
+            </div>
+            <button type="button" class="btn-close" @onclick="@(() => notificationBanner = null)"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-dark">Completion Progress</span>
+            <span class="small fw-bold text-primary">@CompletedCount of @students.Count Scholars</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: @(students.Any() ? (CompletedCount * 100 / students.Count) : 0)%"></div>
+        </div>
+    </div>
+
+    <!-- Stops Timeline / Cards -->
+    <div class="d-flex flex-column gap-3">
+        @{
+            var today = DateTime.Now.DayOfWeek;
+            var orderedStudents = isMorning
+                ? students.OrderBy(s => GetPickupForDay(s, today)).ToList()
+                : students.OrderBy(s => GetDropoffForDay(s, today)).ToList();
+            int stopNumber = 1;
+        }
+
+        @foreach (var student in orderedStudents)
+        {
+            var currentStop = stopNumber++;
+            var displayTime = isMorning ? GetPickupForDay(student, today) : GetDropoffForDay(student, today);
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="row g-3 align-items-center">
+                        <!-- Stop Number & Time -->
+                        <div class="col-12 col-md-2 text-md-center border-md-end">
+                            <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 mb-1">
+                                Stop #@currentStop
+                            </span>
+                            <div class="fs-4 fw-bold font-monospace text-dark">
+                                @displayTime
+                            </div>
+                            <div class="text-muted small">
+                                @(isMorning ? "Pickup" : "Dropoff")
+                            </div>
+                        </div>
+
+                        <!-- Student & Parent info -->
+                        <div class="col-12 col-md-4">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h5 class="fw-bold mb-0 text-dark">@student.FullName</h5>
+                                <span class="badge bg-secondary-subtle text-secondary small">@student.Grade</span>
+                            </div>
+                            <div class="text-muted small mb-1">
+                                <i class="bi bi-mortarboard text-primary me-1"></i> <strong>@student.SchoolName</strong>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="bi bi-telephone text-success me-1"></i> Parent: @student.ParentName (@student.ParentPhone)
+                            </div>
+                        </div>
+
+                        <!-- Address & Pickup Notes -->
+                        <div class="col-12 col-md-4">
+                            <div class="p-2 rounded-3 bg-light border">
+                                <div class="fw-semibold text-dark small">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> @student.StreetAddress, @student.Suburb
+                                </div>
+                                @if (!string.IsNullOrEmpty(student.PickupNotes))
+                                {
+                                    <div class="text-muted small mt-1">
+                                        <i class="bi bi-info-circle-fill text-warning me-1"></i> <em>@student.PickupNotes</em>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Interactive Status Buttons -->
+                        <div class="col-12 col-md-2 text-md-end">
+                            <div class="d-flex flex-column gap-2">
+                                @if (student.DailyStatus == "Pending")
+                                {
+                                    <button class="btn btn-outline-success btn-sm rounded-pill fw-semibold py-2" @onclick="@(() => SetStatus(student.StudentId, "PickedUp"))">
+                                        <i class="bi bi-check-lg me-1"></i> Mark Pick Up
+                                    </button>
+                                }
+                                else if (student.DailyStatus == "PickedUp")
+                                {
+                                    <button class="btn btn-outline-primary btn-sm rounded-pill fw-semibold py-2" @onclick="@(() => SetStatus(student.StudentId, "DroppedOff"))">
+                                        <i class="bi bi-building-check me-1"></i> Mark Drop Off
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm rounded-pill py-1" style="font-size: 0.75rem;" @onclick="@(() => SetStatus(student.StudentId, "Pending"))">
+                                        Undo
+                                    </button>
+                                }
+                                else if (student.DailyStatus == "DroppedOff")
+                                {
+                                    <span class="badge bg-success-subtle text-success py-2 rounded-pill fs-6">
+                                        <i class="bi bi-check-all me-1"></i> Completed
+                                    </span>
+                                     <button class="btn btn-outline-secondary btn-sm rounded-pill py-1" style="font-size: 0.75rem;" @onclick="@(() => SetStatus(student.StudentId, "Pending"))">
+                                        Undo
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm rounded-pill py-1 mt-1" style="font-size: 0.75rem;" @onclick="@(() => SetStatus(student.StudentId, "Pending"))">
+                                        Reset
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool isMorning = DateTime.Now.Hour < 12;
+    private List<StudentModel> students = new();
+    private string? notificationBanner;
+    private bool notificationSuccess = false;
+
+    protected override void OnInitialized()
+    {
+        isMorning = DateTime.Now.Hour < 12;
+        LoadStudents();
+    }
+
+    private static string GetPickupForDay(StudentModel s, DayOfWeek day)
+    {
+        var dayTime = day switch
+        {
+            DayOfWeek.Monday => s.MondayPickup,
+            DayOfWeek.Tuesday => s.TuesdayPickup,
+            DayOfWeek.Wednesday => s.WednesdayPickup,
+            DayOfWeek.Thursday => s.ThursdayPickup,
+            DayOfWeek.Friday => s.FridayPickup,
+            _ => ""
+        };
+        return string.IsNullOrWhiteSpace(dayTime) ? s.PickupTime : dayTime;
+    }
+
+    private static string GetDropoffForDay(StudentModel s, DayOfWeek day)
+    {
+        var dayTime = day switch
+        {
+            DayOfWeek.Monday => s.MondayDropoff,
+            DayOfWeek.Tuesday => s.TuesdayDropoff,
+            DayOfWeek.Wednesday => s.WednesdayDropoff,
+            DayOfWeek.Thursday => s.ThursdayDropoff,
+            DayOfWeek.Friday => s.FridayDropoff,
+            _ => ""
+        };
+        return string.IsNullOrWhiteSpace(dayTime) ? s.DropoffTime : dayTime;
+    }
+
+    private void LoadStudents()
+    {
+        students = DataService.GetStudents();
+    }
+
+    private int CompletedCount => students.Count(s => s.DailyStatus == "PickedUp" || s.DailyStatus == "DroppedOff");
+
+    private async Task SetStatus(int studentId, string status)
+    {
+        var student = students.FirstOrDefault(s => s.StudentId == studentId);
+        DataService.UpdateDailyStatus(studentId, status);
+        LoadStudents();
+
+        if (student != null && (status == "PickedUp" || status == "DroppedOff"))
+        {
+            var result = await WhatsAppService.SendStatusAlertAsync(student, status);
+            notificationSuccess = result.Success;
+            notificationBanner = result.Message;
+        }
+    }
+}
+

@@ -1,0 +1,207 @@
+@page "/"
+@inject NavigationManager Nav
+@inject AuthService Auth
+
+<PageTitle>RotondwaTransport - Safe & Reliable School Transportation</PageTitle>
+
+@if (Auth.IsAuthenticated)
+{
+    @* If user is already logged in, redirect them to their respective dashboard *@
+    <div class="p-5 text-center">
+        <div class="spinner-border text-primary mb-3" role="status"></div>
+        <p class="text-muted">Redirecting to your portal...</p>
+    </div>
+    @code {
+        protected override void OnInitialized()
+        {
+            if (Auth.CurrentUser?.Role == UserRole.Admin) Nav.NavigateTo("admin-dashboard");
+        }
+    }
+}
+else
+{
+    <!-- ================= PUBLIC HERO SECTION ================= -->
+    <section class="py-5 bg-dark text-white border-bottom position-relative overflow-hidden">
+        <div class="container py-lg-4">
+            <div class="row align-items-center g-5">
+                <div class="col-12 col-lg-7">
+                    
+
+                    <h1 class="display-4 fw-extrabold text-white mb-3 lh-sm" style="font-weight: 800;">
+                        Reliable, Safe, Punctual &amp; Friendly Environment <br />
+                        
+                    </h1>
+
+                    <p class="lead text-white-50 mb-4">
+                        We provide morning pickups and afternoon dropoffs for primary and high school scholars. Operated by a qualified driver dedicated to ensure your learner arrives at their destination safely.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        
+                        <a href="#coverage" class="btn btn-outline-light btn-lg px-4 py-3 rounded-pill fw-bold">
+                            View Schools
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-white p-2">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3">
+                                <img src="Images/Rotondwa logo2.0.png" alt="Rotondwa Transport" style="max-height: 150px; max-width: 100%; object-fit: contain;" />
+                            </div>
+                            <span class="fw-bold fs-3"> ROTONDWA <span class="text-primary fw-bold fs-3" >TRANSPORT</span></span>
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= VALUE PROPOSITION / FEATURES ================= -->
+    <section class="py-5 bg-white">
+        <div class="container py-lg-4">
+            <div class="text-center max-w-700 mx-auto mb-5">
+                <span class="text-primary fw-bold text-uppercase small">Peace of Mind for Parents</span>
+                <h2 class="fw-bold text-dark mt-1">Why Parents Trust Rotondwa Transport</h2>
+                <p class="text-muted">We go beyond just driving—we ensure your child's safety, comfort, and punctuality every single school day.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-light bg-opacity-50 hover-shadow transition">
+                        <div class="p-3 rounded-4 bg-primary bg-opacity-10 text-primary fs-2 d-inline-block mb-3" style="width: fit-content;">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Owner-Driven Quality</h5>
+                        <p class="text-muted small mb-0">
+                            Driven directly by our owner Emmanuel Kone. We guarantee consistent familiarity, accountability, and personalized care.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-light bg-opacity-50 hover-shadow transition">
+                        <div class="p-3 rounded-4 bg-success bg-opacity-10 text-success fs-2 d-inline-block mb-3" style="width: fit-content;">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Direct Door-to-School Service</h5>
+                        <p class="text-muted small mb-0">
+                            We pick up each student directly from their home address with specialized instructions on pick-up gates and drop-off protocols.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 p-4 bg-light bg-opacity-50 hover-shadow transition">
+                        <div class="p-3 rounded-4 bg-info bg-opacity-10 text-info fs-2 d-inline-block mb-3" style="width: fit-content;">
+                            <i class="bi bi-phone-vibrate-fill"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Live Parent Portal</h5>
+                        <p class="text-muted small mb-0">
+                            Parents can log into their private dashboard on their phone and receive confirmations upon their child reaching home or school safely.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SCHOOLS & ROUTES SECTION WITH LOGOS ================= -->
+    <section id="coverage" class="py-5 bg-light border-top border-bottom">
+        <div class="container py-lg-4">
+            <div class="row align-items-center g-5">
+
+                <!-- Left Column: School List with actual logos -->
+                <div class="col-12 col-lg-6">
+                    <span class="text-primary fw-bold text-uppercase small">Service Coverage</span>
+                    <h2 class="fw-bold text-dark mb-1 fs-3">Schools Currently Serviced</h2>
+                    <p class="text-muted mb-4">
+                        We operate scheduled morning and afternoon runs to the following schools:
+                    </p>
+
+                    <div class="d-flex flex-column gap-3">
+                        <!-- School 1: Glenstantia Primary School -->
+                        <div class="p-3 rounded-4 bg-white border shadow-sm d-flex align-items-center justify-content-between hover-shadow transition">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="Images/Glenstantia logo.jpg" alt="Glenstantia Primary School" class="rounded-3 shadow-sm border p-1 bg-white" style="width: 52px; height: 52px; object-fit: contain;" />
+                                <div>
+                                    <div class="fw-bold text-dark fs-5">Glenstantia Primary School</div>
+                                    
+                                </div>
+                            </div>
+                            
+                        </div>
+
+                        <!-- School 2: The Glen High School -->
+                        <div class="p-3 rounded-4 bg-white border shadow-sm d-flex align-items-center justify-content-between hover-shadow transition">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="Images/TheGlen logo.jpg" alt="The Glen High School" class="rounded-3 shadow-sm border p-1 bg-white" style="width: 52px; height: 52px; object-fit: contain;" />
+                                <div>
+                                    <div class="fw-bold text-dark fs-5">The Glen High School</div>
+                                    
+                                </div>
+                            </div>
+                            
+                        </div>
+
+                        <!-- School 3: Pro Arte Alphen Park -->
+                        <div class="p-3 rounded-4 bg-white border shadow-sm d-flex align-items-center justify-content-between hover-shadow transition">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="Images/ProArte logo.jpg" alt="Pro Arte Alphen Park" class="rounded-3 shadow-sm border p-1 bg-white" style="width: 52px; height: 52px; object-fit: contain;" />
+                                <div>
+                                    <div class="fw-bold text-dark fs-5">Pro Arte Alphen Park</div>
+                                    
+                                </div>
+                            </div>
+                           
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Inquiry Card -->
+                <div class="col-12 col-lg-6">
+                    <div class="p-4 p-md-5 rounded-5 bg-dark text-white shadow-lg">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            
+                            <h3 class="fw-bold mb-0">Want to Inquire for Next Term?</h3>
+                        </div>
+                        <p class="text-white-50 small mb-4">
+                           Contact Emmanuel directly to check availability for your child.
+                        </p>
+
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            <!-- Contact Option 1 -->
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="p-3 rounded-circle bg-primary text-white">
+                                    <i class="bi bi-telephone-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white-50 small">Call / WhatsApp (Emmanuel)</div>
+                                    <div class="fw-bold fs-5">+27 82 123 4567</div>
+                                </div>
+                            </div>
+
+                            <!-- Contact Option 2 -->
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="p-3 rounded-circle bg-primary text-white">
+                                    <i class="bi bi-envelope-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="text-white-50 small">Email Inquiries</div>
+                                    <div class="fw-bold">admin@rotondwatransport.co.za</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100 py-3 rounded-pill fw-bold text-white shadow-sm" @onclick="@(() => Nav.NavigateTo("about"))">
+                            More About Us
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+}

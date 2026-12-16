@@ -1,0 +1,77 @@
+@inject AuthService Auth
+@inject NavigationManager Nav
+
+<div class="top-row ps-8 navbar navbar-dark bg-primary-dark">
+    <div class="container-fluid d-flex align-items-center">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="">
+            <img src="Images/Rotondwa whitebg.png" alt="Rotondwa Transport" style="height: 35px; width: auto; object-fit: contain;" />
+            <span>Rotondwa<span class="text-white">Transport</span></span>
+        </a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable bg-primary-dark" onclick="document.querySelector('.navbar-toggler').click()">
+       <div class="py-1 bg-primary-dark">
+     <nav class="nav flex-column py-2">
+        @if (Auth.CurrentUser?.Role == UserRole.Admin)
+        {
+           
+            <div class="nav-item px-3 mb-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 fw-bold" href="admin-dashboard" Match="NavLinkMatch.All">
+                    
+                    <span>Dashboard</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3 mb-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 fw-bold" href="daily-run">
+                    
+                    <span>Daily Run Sheet</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3 mb-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 fw-bold" href="students">
+                    
+                    <span>Students</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3 mb-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 fw-bold" href="parents">
+                    
+                    <span>Parents</span>
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3 mb-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 fw-bold" href="schools">
+                   
+                    <span>Schools</span>
+                </NavLink>
+            </div>
+        }
+
+        <hr class="border-secondary mx-3 my-3" />
+
+        <div class="nav-item px-3">
+             <div class="py-1 bg-primary-dark">
+            <button class="nav-link d-flex align-items-start gap-2 text-danger bg-transparent border-0 w-100 text-start" @onclick="HandleLogout">
+                <i class="bi bi-box-arrow-right fs-5"></i>
+                <span>Sign Out</span>
+            </button>
+            </div>
+        </div>
+    </nav>
+    </div>
+</div>
+
+@code {
+    private void HandleLogout()
+    {
+        Auth.Logout();
+        Nav.NavigateTo("");
+    }
+}
